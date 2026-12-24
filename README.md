@@ -70,5 +70,61 @@ Semua endpoint berada di bawah prefix `/api` dan menggunakan header `Accept: app
 
 - `DELETE /api/provinces/{province}` mengembalikan `409` (`{"message": "Province still has cities."}`) jika provinsi masih memiliki kota.
 - `DELETE /api/cities/{city}` mengembalikan `409` (`{"message": "City still has districts."}`) jika kota masih memiliki kecamatan.
-- ID yang tidak ditemukan mengembalikan `404` (`{"message": "Data not found"}`).
-- URL yang tidak ditemukan mengembalikan `404` (`{"message": "Endpoint not found"}`).
+- ID yang tidak ditemukan mengembalikan `404` (`{"message": "Data not found."}`).
+- URL yang tidak ditemukan mengembalikan `404` (`{"message": "Endpoint not found."}`).
+
+## Tugas 3: JWT dan Hak Akses
+
+Semua endpoint `Province`, `City`, dan `District` (termasuk route berjenjang `/api/provinces/{province}/cities` dan `/api/cities/{city}/districts`) dilindungi middleware `auth:api` (JWT) serta Gate `manage-provinces`, `manage-regions`, dan `restore-regions`.
+
+### Tabel Hak Akses
+
+| Endpoint | Tanpa token | `user` | `operator` | `admin` |
+| --- | --- | --- | --- | --- |
+| `GET` semua endpoint `provinces`, `cities`, `districts` | `401` | `200` | `200` | `200` |
+| `POST`, `PUT`, `PATCH`, `DELETE` `/api/provinces` | `401` | `403` | `403` | Diizinkan |
+| `POST`, `PUT`, `PATCH`, `DELETE` `/api/cities` dan `/api/districts` | `401` | `403` | Diizinkan | Diizinkan |
+| `POST /api/cities/{id}/restore` dan `/api/districts/{id}/restore` | `401` | `403` | `403` | Diizinkan |
+
+### Contoh Akun Uji (`UserSeeder`)
+
+| Email | Password | Role |
+| --- | --- | --- |
+| `admin@example.com` | `admin123` | `admin` |
+| `operator@example.com` | `operator123` | `operator` |
+| `user@example.com` | `user123` | `user` |
+
+### Contoh Respons Restore
+
+#### Berhasil (`200 OK`) — `POST /api/cities/{id}/restore` (token `admin`)
+
+```json
+{
+    "data": {
+        "id": 6,
+        "province_id": 1,
+        "code": "99.99",
+        "name": "Kota Uji",
+        "created_at": "2026-12-24T13:20:00.000000Z",
+        "updated_at": "2026-12-24T13:20:00.000000Z"
+    }
+}
+```
+
+#### Ditolak (`409 Conflict`) — induk masih terhapus
+
+`POST /api/cities/{id}/restore` saat provinsi masih terhapus:
+
+```json
+{
+    "message": "Province is deleted."
+}
+```
+
+`POST /api/districts/{id}/restore` saat kota masih terhapus:
+
+```json
+{
+    "message": "City is deleted."
+}
+```
