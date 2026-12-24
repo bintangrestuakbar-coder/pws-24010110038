@@ -73,4 +73,18 @@ class CityController extends Controller
 
         return response()->noContent();
     }
+
+    /**
+     * Restore a soft-deleted city if its parent province is active.
+     */
+    public function restore(int $id): CityResource
+    {
+        $city = City::onlyTrashed()->findOrFail($id);
+
+        abort_if($city->province()->doesntExist(), 409, 'Province is deleted.');
+
+        $city->restore();
+
+        return new CityResource($city);
+    }
 }
