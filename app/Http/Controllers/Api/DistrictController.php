@@ -71,4 +71,18 @@ class DistrictController extends Controller
 
         return response()->noContent();
     }
+
+    /**
+     * Restore a soft-deleted district if its parent city is active.
+     */
+    public function restore(int $id): DistrictResource
+    {
+        $district = District::onlyTrashed()->findOrFail($id);
+
+        abort_if($district->city()->doesntExist(), 409, 'City is deleted.');
+
+        $district->restore();
+
+        return new DistrictResource($district);
+    }
 }
