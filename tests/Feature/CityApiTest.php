@@ -3,9 +3,14 @@
 use App\Models\City;
 use App\Models\District;
 use App\Models\Province;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin']), 'api');
+});
 
 it('lists cities paginated by 10 and ordered by code', function () {
     $province = Province::create(['code' => 'ACEH', 'name' => 'Aceh']);
@@ -47,7 +52,7 @@ it('lists cities for a specific province ordered by code and returns 404 for mis
 
     $this->getJson('/api/provinces/99999/cities')
         ->assertNotFound()
-        ->assertJson(['message' => 'Data not found']);
+        ->assertJson(['message' => 'Data not found.']);
 });
 
 it('shows city detail with its parent province and returns 404 when missing', function () {
@@ -62,7 +67,7 @@ it('shows city detail with its parent province and returns 404 when missing', fu
 
     $this->getJson('/api/cities/99999')
         ->assertNotFound()
-        ->assertJson(['message' => 'Data not found']);
+        ->assertJson(['message' => 'Data not found.']);
 });
 
 it('validates and creates a city', function () {

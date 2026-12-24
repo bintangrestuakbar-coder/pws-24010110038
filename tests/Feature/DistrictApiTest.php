@@ -3,10 +3,15 @@
 use App\Models\City;
 use App\Models\District;
 use App\Models\Province;
+use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin']), 'api');
+});
 
 it('seeds province aceh, 4 cities, and 8 districts for NIM 24010110038', function () {
     $this->seed(DatabaseSeeder::class);
@@ -58,7 +63,7 @@ it('lists districts for a specific city ordered by code and returns 404 for miss
 
     $this->getJson('/api/cities/99999/districts')
         ->assertNotFound()
-        ->assertJson(['message' => 'Data not found']);
+        ->assertJson(['message' => 'Data not found.']);
 });
 
 it('shows district detail with its parent city and returns 404 when missing', function () {
@@ -74,7 +79,7 @@ it('shows district detail with its parent city and returns 404 when missing', fu
 
     $this->getJson('/api/districts/99999')
         ->assertNotFound()
-        ->assertJson(['message' => 'Data not found']);
+        ->assertJson(['message' => 'Data not found.']);
 });
 
 it('validates and creates a district', function () {
@@ -150,5 +155,5 @@ it('soft deletes a district', function () {
 it('returns Endpoint not found for unknown api routes', function () {
     $this->getJson('/api/unknown-endpoint')
         ->assertNotFound()
-        ->assertJson(['message' => 'Endpoint not found']);
+        ->assertJson(['message' => 'Endpoint not found.']);
 });
