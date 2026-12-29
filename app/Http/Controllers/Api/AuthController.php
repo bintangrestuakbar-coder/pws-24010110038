@@ -5,16 +5,18 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\UserResource;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 
 class AuthController extends Controller
 {
     /**
-     * Authenticate a user and return a JWT access token.
+     * Login
+     *
+     * Menukar email dan password dengan JWT. Maksimal 5 percobaan per menit.
      */
-    public function login(LoginRequest $request): JsonResponse
+    public function login(LoginRequest $request)
     {
         $token = auth('api')->attempt($request->validated());
 
@@ -27,34 +29,41 @@ class AuthController extends Controller
     }
 
     /**
-     * Get the authenticated user.
+     * Profil user yang sedang login
      */
-    public function me(Request $request): UserResource
+    public function me(Request $request)
     {
         return new UserResource($request->user());
     }
 
     /**
-     * Refresh the current JWT token.
+     * Perbarui token
+     *
+     * Kirim token lama (boleh yang sudah kedaluwarsa) di header Authorization.
+     * Token lama langsung tidak berlaku lagi.
      */
-    public function refresh(): JsonResponse
+    #[Response(
+        401,
+        'Token tidak ada, rusak, sudah di-blacklist, atau melewati batas refresh',
+        type: 'array{message: string}',
+    )]
+    public function refresh()
     {
         return $this->tokenResponse(auth('api')->refresh());
     }
 
     /**
-     * Log the user out by invalidating the current JWT token.
+     * Logout
+     *
+     * Token yang dipakai langsung tidak berlaku lagi.
      */
-    public function logout(): Response
+    public function logout()
     {
         auth('api')->logout();
 
         return response()->noContent();
     }
 
-    /**
-     * Format the JWT token response payload.
-     */
     private function tokenResponse(string $token): JsonResponse
     {
         return response()->json([
