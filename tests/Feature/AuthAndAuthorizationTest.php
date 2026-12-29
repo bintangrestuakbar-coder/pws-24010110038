@@ -116,7 +116,7 @@ it('allows admin to create, update, and delete provinces', function () {
 
     $this->withToken($token)
         ->deleteJson("/api/provinces/{$provinceId}")
-        ->assertOk();
+        ->assertNoContent();
 });
 
 it('refreshes JWT token and blacklists the old token', function () {
