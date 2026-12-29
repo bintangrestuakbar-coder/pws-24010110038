@@ -150,4 +150,7 @@ Semua perubahan data (`created`, `updated`, `deleted`, `restored`) pada model `P
 
 - Dokumentasi OpenAPI `3.1` tersedia di `/docs/api` dan sudah diekspor ke `api.json`.
 - Test otomatis (`AuthTest`, `ProvinceApiTest`, `AuditLogTest`, `RestoreTest`, dan test lainnya) dijalankan dengan `php artisan test`.
-- Screenshot output `php artisan test` yang hijau dapat ditambahkan di bagian ini sebelum pengumpulan.
+
+#### Output `php artisan test`
+
+![Hasil php artisan test](docs/php-artisan-test.png)
