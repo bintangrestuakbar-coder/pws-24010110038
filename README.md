@@ -128,3 +128,26 @@ Semua endpoint `Province`, `City`, dan `District` (termasuk route berjenjang `/a
     "message": "City is deleted."
 }
 ```
+
+## Tugas 4: Audit Log, Dokumentasi, dan Pengujian Otomatis
+
+### Audit Log (`storage/logs/audit-*.log`)
+
+Semua perubahan data (`created`, `updated`, `deleted`, `restored`) pada model `Province`, `City`, dan `District` dicatat oleh `App\Observers\AuditObserver` ke channel `audit` (`daily`, `JsonFormatter`, retensi 90 hari melalui `LOG_AUDIT_DAYS`).
+
+- Kolom `id`, `created_at`, `updated_at`, dan `deleted_at` dikecualikan dari `changes`.
+- Pemulihan (`restore`) hanya mencatat satu baris `*.restored` (event `updated` yang hanya mengubah `deleted_at`/`updated_at` dilewati).
+- Seeder (`ProvinceSeeder`, `CitySeeder`, `DistrictSeeder`) memakai trait `WithoutModelEvents` sehingga tidak menulis audit log.
+- `extra.request_id` sama dengan header `X-Request-Id` dari middleware `LogApiRequest`.
+
+#### Contoh Baris Audit Log `city.updated`
+
+```json
+{"message":"city.updated","context":{"user_id":2,"id":1,"changes":{"name":{"old":"Kota Operator","new":"Kota Operator Update"}}},"level":200,"level_name":"INFO","channel":"testing","datetime":"2026-12-29T09:14:04.850751+00:00","extra":{"request_id":"e10cd016-71d4-4658-8c74-7b24aaa91837"}}
+```
+
+### Dokumentasi & Pengujian Otomatis
+
+- Dokumentasi OpenAPI `3.1` tersedia di `/docs/api` dan sudah diekspor ke `api.json`.
+- Test otomatis (`AuthTest`, `ProvinceApiTest`, `AuditLogTest`, `RestoreTest`, dan test lainnya) dijalankan dengan `php artisan test`.
+- Screenshot output `php artisan test` yang hijau dapat ditambahkan di bagian ini sebelum pengumpulan.
